@@ -3,6 +3,8 @@
 Docker内のSuperColliderから、ホストのPipeWireへ音声を出力する最小プロジェクトです。
 ホストのJACK環境は変更しません。
 
+作成済みの曲は[曲一覧](index.md)から確認できます。
+
 ## 動作確認
 
 音量を小さめにして、次を実行してください。
@@ -18,6 +20,42 @@ Docker内のSuperColliderから、ホストのPipeWireへ音声を出力する�
 ```
 
 `songs/after-rain.scd`を再生します。停止するには`Ctrl+C`を押してください。
+
+別の曲を指定することもできます。
+
+```bash
+./bin/play songs/starlight-rewrite.scd
+```
+
+攻撃的なダブステップ曲を再生する場合：
+
+```bash
+./bin/play songs/neon-fracture.scd
+```
+
+ブラックアダーコード中心の不安定なLo-fi曲：
+
+```bash
+./bin/play songs/unstable-polaroid.scd
+```
+
+2分構成のハロウィン曲：
+
+```bash
+./bin/play songs/midnight-candy-parade.scd
+```
+
+ドビュッシー「月の光」のLo-fi／アンビエント編曲：
+
+```bash
+./bin/play songs/clair-de-lune-lofi.scd
+```
+
+1960年代オーケストラル・ジャズ／ラウンジ風のオリジナル曲：
+
+```bash
+./bin/play songs/velvet-postcard.scd
+```
 
 ## MP3へ書き出す
 
