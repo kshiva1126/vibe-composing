@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+skill_dir="$(cd "$(dirname "$0")/.." && pwd)"
+project_root="$(cd "$skill_dir/../../.." && pwd)"
+cd "$project_root"
+
+song="${1:-songs/after-rain.scd}"
+duration="${2:-120}"
+
+if [[ ! "$duration" =~ ^[0-9]+([.][0-9]+)?$ ]] || [[ "$duration" == "0" ]]; then
+    echo "Duration must be a positive number of seconds: $duration" >&2
+    exit 2
+fi
+
+if [[ ! -f "$song" ]]; then
+    echo "Song not found: $song" >&2
+    exit 2
+fi
+
+song_abs="$(realpath "$song")"
+case "$song_abs" in
+    "$project_root"/*) ;;
+    *) echo "Song must be inside the project: $song_abs" >&2; exit 2 ;;
+esac
+song_rel="${song_abs#"$project_root"/}"
+
+default_name="$(basename "${song_rel%.scd}")"
+mp3="${3:-output/${default_name}.mp3}"
+[[ "$mp3" == *.mp3 ]] || mp3="${mp3}.mp3"
+mkdir -p "$(dirname "$mp3")"
+mp3_abs="$(realpath -m "$mp3")"
+
+case "$mp3_abs" in
+    "$project_root"/*) ;;
+    *) echo "Output must be inside the project: $mp3_abs" >&2; exit 2 ;;
+esac
+
+mp3_rel="${mp3_abs#"$project_root"/}"
+wav_rel="${mp3_rel%.mp3}.wav"
+
+export HOST_UID="${HOST_UID:-$(id -u)}"
+export HOST_GID="${HOST_GID:-$(id -g)}"
+
+docker compose run --rm \
+    -e "SC_SONG_PATH=/workspace/$song_rel" \
+    -e "SC_WAV_PATH=/workspace/$wav_rel" \
+    -e "SC_DURATION=$duration" \
+    supercollider \
+    sclang /workspace/.agents/skills/render-supercollider-mp3/scripts/render-song.scd
+
+docker compose run --rm --entrypoint ffmpeg supercollider \
+    -hide_banner -loglevel error -y \
+    -i "/workspace/$wav_rel" \
+    -codec:a libmp3lame -b:a 192k \
+    "/workspace/$mp3_rel"
+
+echo "WAV: $project_root/$wav_rel"
+echo "MP3: $project_root/$mp3_rel"
+echo "Inspect: docker compose run --rm --entrypoint ffprobe supercollider -hide_banner /workspace/$mp3_rel"

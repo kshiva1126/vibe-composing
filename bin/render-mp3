@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+exec .agents/skills/render-supercollider-mp3/scripts/render-mp3 "$@"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+song="${1:-songs/after-rain.scd}"
+if [[ ! -f "$song" ]]; then
+    echo "Song not found: $song" >&2
+    exit 1
+fi
+
+export HOST_UID="${HOST_UID:-$(id -u)}"
+export HOST_GID="${HOST_GID:-$(id -g)}"
+
+exec docker compose run --rm supercollider sclang "$song"

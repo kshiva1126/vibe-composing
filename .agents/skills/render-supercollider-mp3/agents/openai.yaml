@@ -1,0 +1,4 @@
+interface:
+  display_name: "Render SuperCollider MP3"
+  short_description: "SuperColliderの曲をWAV録音してMP3へ変換します"
+  default_prompt: "Use $render-supercollider-mp3 to render this SuperCollider song as an MP3 file."

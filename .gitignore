@@ -1,0 +1,12 @@
+# Generated audio
+output/
+
+# SuperCollider crash dumps and temporary files
+core
+core.*
+*.tmp
+
+# Local editor and OS metadata
+.DS_Store
+.idea/
+.vscode/

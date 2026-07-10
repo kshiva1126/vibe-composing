@@ -1,0 +1,15 @@
+services:
+  supercollider:
+    build:
+      context: .
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp/supercollider-home
+      QT_QPA_PLATFORM: offscreen
+      XDG_RUNTIME_DIR: /run/user/1000
+    volumes:
+      - .:/workspace
+      - type: bind
+        source: ${XDG_RUNTIME_DIR}/pipewire-0
+        target: /run/user/1000/pipewire-0
+    init: true
